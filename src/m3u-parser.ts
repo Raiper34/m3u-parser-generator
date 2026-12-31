@@ -64,7 +64,17 @@ export class M3uParser {
    * @private
    */
   private processMedia(trackInformation: string, media: M3uMedia): void {
-    const firstCommaIndex = trackInformation.indexOf(',');
+    // Only an unquoted comma separates the attributes from the display name.
+    let inQuotes = false;
+    let firstCommaIndex = -1;
+    for (let i = 0; i < trackInformation.length; i++) {
+      if (trackInformation[i] === '"') {
+        inQuotes = !inQuotes;
+      } else if (trackInformation[i] === ',' && !inQuotes) {
+        firstCommaIndex = i;
+        break;
+      }
+    }
     const durationAttributes = trackInformation.substring(0, firstCommaIndex);
     media.name = trackInformation.substring(firstCommaIndex + 1);
 

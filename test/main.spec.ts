@@ -23,6 +23,16 @@ describe('Parse and generate test', () => {
         parser = new M3uParser()
     })
 
+    it('keeps commas in quoted attributes and in the media name', () => {
+        const playlist = parser.parse('#EXTM3U\n#EXTINF:-1 tvg-name="Springfield, IL" tvg-logo="logo.png?auto=compress,format" group-title="News",News, Live\nhttps://example.com/live');
+        const media = playlist.medias[0];
+        expect(media.attributes['tvg-name']).toEqual('Springfield, IL');
+        expect(media.attributes['tvg-logo']).toEqual('logo.png?auto=compress,format');
+        expect(media.attributes['group-title']).toEqual('News');
+        expect(media.name).toEqual('News, Live');
+        expect(media.duration).toEqual(-1);
+    });
+
     it('should be same as original after parse and generate', () => {
         expect(parser.parse(complex).getM3uString()).toEqual(complex);
         expect(parser.parse(commaNames).getM3uString()).toEqual(commaNames);
